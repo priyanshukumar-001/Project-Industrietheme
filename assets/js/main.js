@@ -799,4 +799,283 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  /* ------------------------------------------------------------------------
+     Shop Archive Page (Search, Category, Price Slider, Sort, Pagination)
+     ------------------------------------------------------------------------ */
+  const shopGrid = document.getElementById('shopProductGrid');
+  if (shopGrid) {
+    const items = Array.from(shopGrid.querySelectorAll('.shop-item'));
+    const resultCount = document.getElementById('shopResultCount');
+    const orderDropdown = document.getElementById('shopOrderDropdown');
+    const orderTrigger = orderDropdown?.querySelector('.rs-custom-select-trigger');
+    const orderLabel = orderDropdown?.querySelector('.rs-custom-select-label');
+    const orderOptions = orderDropdown?.querySelectorAll('.rs-custom-select-option') || [];
+    const searchInput = document.getElementById('shopSearchInput');
+    const catButtons = document.querySelectorAll('#shopCategoryList button');
+    const minRange = document.getElementById('priceMinRange');
+    const maxRange = document.getElementById('priceMaxRange');
+    const minLabel = document.getElementById('priceMinLabel');
+    const maxLabel = document.getElementById('priceMaxLabel');
+    const sliderFill = document.getElementById('priceSliderFill');
+    const filterBtn = document.getElementById('priceFilterBtn');
+    const paginationEl = document.getElementById('shopPagination');
+    const emptyState = document.getElementById('shopEmptyState');
+    const resetBtn = document.getElementById('shopResetFilters');
+    const shopNotice = document.getElementById('shopCartNotice');
+    const shopNoticeText = document.getElementById('shopCartNoticeText');
+
+    let state = {
+      search: '',
+      category: '',
+      minPrice: 0,
+      maxPrice: 20,
+      sort: 'menu_order',
+      page: 1,
+      perPage: 9,
+    };
+
+    const syncSliderVisual = () => {
+      if (!minRange || !maxRange || !sliderFill) return;
+      let minVal = parseInt(minRange.value, 10);
+      let maxVal = parseInt(maxRange.value, 10);
+      if (minVal > maxVal) {
+        [minVal, maxVal] = [maxVal, minVal];
+      }
+      if (minLabel) minLabel.textContent = `$${minVal}`;
+      if (maxLabel) maxLabel.textContent = `$${maxVal}`;
+      sliderFill.style.left = `${(minVal / 20) * 100}%`;
+      sliderFill.style.right = `${100 - (maxVal / 20) * 100}%`;
+    };
+
+    const renderShop = () => {
+      let filtered = items.filter((el) => {
+        const name = (el.dataset.name || '').toLowerCase();
+        const cat = el.dataset.category || '';
+        const price = parseFloat(el.dataset.price || '0');
+        const matchSearch = !state.search || name.includes(state.search);
+        const matchCat = !state.category || cat === state.category;
+        const matchPrice = price >= state.minPrice && price <= state.maxPrice;
+        return matchSearch && matchCat && matchPrice;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sort === 'price') return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+        if (state.sort === 'price-desc') return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+        if (state.sort === 'popularity') return parseInt(b.dataset.popularity, 10) - parseInt(a.dataset.popularity, 10);
+        if (state.sort === 'rating') return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+        if (state.sort === 'date') return parseInt(b.dataset.index, 10) - parseInt(a.dataset.index, 10);
+        return parseInt(a.dataset.index, 10) - parseInt(b.dataset.index, 10);
+      });
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+      if (state.page > totalPages) state.page = 1;
+      const startIdx = (state.page - 1) * state.perPage;
+      const endIdx = Math.min(startIdx + state.perPage, total);
+
+      items.forEach((el) => el.classList.add('d-none'));
+      filtered.forEach((el) => shopGrid.appendChild(el));
+      filtered.slice(startIdx, endIdx).forEach((el) => el.classList.remove('d-none'));
+
+      if (resultCount) {
+        resultCount.textContent = total === 0
+          ? 'Showing 0 results'
+          : `Showing ${startIdx + 1}–${endIdx} of ${total} results`;
+      }
+
+      emptyState?.classList.toggle('d-none', total > 0);
+      paginationEl?.classList.toggle('d-none', totalPages <= 1);
+
+      if (paginationEl) {
+        paginationEl.querySelectorAll('.page-item').forEach((li) => li.classList.remove('active'));
+        const activeBtn = paginationEl.querySelector(`.page-link[data-page="${state.page}"]`);
+        activeBtn?.closest('.page-item')?.classList.add('active');
+      }
+    };
+
+    minRange?.addEventListener('input', syncSliderVisual);
+    maxRange?.addEventListener('input', syncSliderVisual);
+    syncSliderVisual();
+
+    filterBtn?.addEventListener('click', () => {
+      const a = parseInt(minRange?.value || '0', 10);
+      const b = parseInt(maxRange?.value || '20', 10);
+      state.minPrice = Math.min(a, b);
+      state.maxPrice = Math.max(a, b);
+      state.page = 1;
+      renderShop();
+    });
+
+    searchInput?.addEventListener('input', () => {
+      state.search = searchInput.value.trim().toLowerCase();
+      state.page = 1;
+      renderShop();
+    });
+
+    orderTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = orderDropdown.classList.toggle('is-open');
+      orderTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    orderOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        state.sort = opt.dataset.value || 'menu_order';
+        if (orderLabel) orderLabel.textContent = opt.textContent;
+        orderOptions.forEach((o) => o.classList.remove('active'));
+        opt.classList.add('active');
+        orderDropdown.classList.remove('is-open');
+        orderTrigger?.setAttribute('aria-expanded', 'false');
+        state.page = 1;
+        renderShop();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (orderDropdown && !orderDropdown.contains(e.target)) {
+        orderDropdown.classList.remove('is-open');
+        orderTrigger?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.category || '';
+        if (state.category === cat) {
+          state.category = '';
+          btn.classList.remove('active');
+        } else {
+          state.category = cat;
+          catButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        state.page = 1;
+        renderShop();
+      });
+    });
+
+    paginationEl?.querySelectorAll('.page-link').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.page;
+        if (p === 'next') {
+          state.page = state.page === 1 ? 2 : 1;
+        } else {
+          state.page = parseInt(p, 10) || 1;
+        }
+        renderShop();
+        shopGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      state = { search: '', category: '', minPrice: 0, maxPrice: 20, sort: 'menu_order', page: 1, perPage: 9 };
+      if (searchInput) searchInput.value = '';
+      if (orderLabel) orderLabel.textContent = 'Default sorting';
+      orderOptions.forEach((o) => o.classList.toggle('active', o.dataset.value === 'menu_order'));
+      if (minRange) minRange.value = '0';
+      if (maxRange) maxRange.value = '20';
+      catButtons.forEach((b) => b.classList.remove('active'));
+      syncSliderVisual();
+      renderShop();
+    });
+
+    shopGrid.querySelectorAll('.product-hover-cart-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.product || 'Product';
+        if (shopNotice && shopNoticeText) {
+          shopNoticeText.textContent = `“${name}” has been added to your cart.`;
+          shopNotice.classList.remove('d-none');
+          shopNotice.classList.add('d-flex');
+          shopNotice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Blog Single / Continue Reading Page
+     ------------------------------------------------------------------------ */
+  const singlePostTitle = document.getElementById('singlePostTitle');
+  if (singlePostTitle) {
+    const params = new URLSearchParams(window.location.search);
+    const titleParam = params.get('title');
+    const catParam = params.get('cat');
+    const dateParam = params.get('date');
+    const imgParam = params.get('img');
+
+    if (titleParam) {
+      singlePostTitle.textContent = titleParam;
+      const breadTitle = document.getElementById('singleBreadTitle');
+      if (breadTitle) breadTitle.textContent = titleParam;
+      document.title = `${titleParam} – Industrie`;
+    }
+    if (catParam) {
+      const catEl = document.getElementById('singleCategory');
+      const breadCat = document.getElementById('singleBreadCat');
+      if (catEl) catEl.textContent = catParam;
+      if (breadCat) breadCat.textContent = catParam;
+    }
+    if (dateParam) {
+      const dateEl = document.getElementById('singleDate');
+      if (dateEl) dateEl.textContent = dateParam;
+    }
+    if (imgParam) {
+      const heroImg = document.getElementById('singleHeroImg');
+      if (heroImg) heroImg.src = imgParam;
+    }
+
+    const videoModal = document.getElementById('blogVideoModal');
+    const videoIframe = document.getElementById('blogVideoIframe');
+    if (videoModal && videoIframe) {
+      videoModal.addEventListener('show.bs.modal', () => {
+        videoIframe.src = videoIframe.dataset.src || '';
+      });
+      videoModal.addEventListener('hidden.bs.modal', () => {
+        videoIframe.src = '';
+      });
+    }
+
+    const replyForm = document.getElementById('blogReplyForm');
+    const commentsList = document.getElementById('blogCommentsList');
+    const commentCountEl = document.getElementById('singleCommentCount');
+    let commentTotal = 0;
+
+    replyForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('replyName')?.value.trim();
+      const text = document.getElementById('replyComment')?.value.trim();
+      if (!name || !text || !commentsList) return;
+
+      const item = document.createElement('div');
+      item.className = 'p-3 mb-3 border rounded bg-light';
+      item.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong>${name}</strong>
+          <span class="text-muted small">Just now</span>
+        </div>
+        <p class="mb-0 text-muted small">${text}</p>
+      `;
+      commentsList.appendChild(item);
+      commentTotal += 1;
+      if (commentCountEl) {
+        commentCountEl.textContent = `${commentTotal} Comment${commentTotal > 1 ? 's' : ''}`;
+      }
+      replyForm.reset();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Mobile Offcanvas Submenu Toggles
+     ------------------------------------------------------------------------ */
+  document.querySelectorAll('.rs-mobile-sub-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('aria-controls');
+      const sub = targetId ? document.getElementById(targetId) : null;
+      if (!sub) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      sub.classList.toggle('d-none', expanded);
+    });
+  });
 });

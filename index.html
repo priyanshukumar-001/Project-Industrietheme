@@ -28,7 +28,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-default.min.css" rel="stylesheet" />
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="assets/css/style.css?v=31" />
+  <link rel="stylesheet" href="assets/css/style.css?v=38" />
 </head>
 
 <body>
@@ -108,13 +108,13 @@
                 <a class="nav-link" href="about.html">About</a>
               </li>
               <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="product.html" data-bs-toggle="dropdown">Products</a>
+                <a class="nav-link dropdown-toggle" href="shop.html">Products</a>
                 <ul class="dropdown-menu rs-dropdown">
                   <li class="rs-submenu-wrap">
-                    <a class="dropdown-item" href="product.html"><span>Category 1</span><i class="ri-arrow-right-s-line"></i></a>
+                    <a class="dropdown-item" href="product.html"><span>Category</span><i class="ri-arrow-right-s-line"></i></a>
                     <ul class="rs-submenu">
-                      <li><a class="dropdown-item" href="product.html">Products 1</a></li>
-                      <li><a class="dropdown-item" href="index.html#services">Industrial Construction</a></li>
+                      <li><a class="dropdown-item" href="product.html">Product 1</a></li>
+                      <li><a class="dropdown-item" href="product.html">Product 2</a></li>
                     </ul>
                   </li>
                 </ul>
@@ -157,13 +157,32 @@
     </div>
     <div class="offcanvas-body">
       <ul class="list-unstyled rs-mobile-nav">
-        <li><a href="index.html" data-bs-dismiss="offcanvas">Home</a></li>
+        <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
-        <li><a href="#services" data-bs-dismiss="offcanvas">Services</a></li>
-        <li><a href="#portfolio" data-bs-dismiss="offcanvas">Projects</a></li>
-        <li><a href="#team" data-bs-dismiss="offcanvas">Team</a></li>
-        <li><a href="index.html#blog" data-bs-dismiss="offcanvas">Blog</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li>
+          <div class="rs-mobile-nav-row">
+            <a href="shop.html">Products</a>
+            <button type="button" class="rs-mobile-sub-toggle" aria-expanded="false" aria-controls="mobileProductsSub" aria-label="Toggle Products menu">
+              <i class="ri-arrow-down-s-line"></i>
+            </button>
+          </div>
+          <ul class="list-unstyled rs-mobile-sub d-none" id="mobileProductsSub">
+            <li>
+              <div class="rs-mobile-nav-row">
+                <a href="product.html">Category</a>
+                <button type="button" class="rs-mobile-sub-toggle" aria-expanded="false" aria-controls="mobileCatSub" aria-label="Toggle Category menu">
+                  <i class="ri-arrow-down-s-line"></i>
+                </button>
+              </div>
+              <ul class="list-unstyled rs-mobile-sub-2 d-none" id="mobileCatSub">
+                <li><a href="product.html">Product 1</a></li>
+                <li><a href="product.html">Product 2</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
       </ul>
       <div class="mt-4 pt-4 border-top">
         <p class="mb-2 small text-muted"><i class="ri-mail-line me-2 text-primary"></i>support.industrie@gmail.com</p>
@@ -1354,7 +1373,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/odometer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="assets/js/main.js?v=13"></script>
+  <script src="assets/js/main.js?v=20"></script>
 </body>
 
 </html>
