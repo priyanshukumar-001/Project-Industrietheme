@@ -4,8 +4,6 @@
 
 **Industrie** is a responsive multi-page website created for an industrial engineering and laboratory solutions company. The project presents the company's services, production process, projects, achievements, team, and blogs in a professional and user-friendly format.
 
-The website is also designed as a practical front-end project. Along with the complete business website, it includes a dedicated resume page for **Priyanshu Kumar**, an AI/ML Engineer.
-
 ## Why This Website Was Created
 
 This project was developed to:
