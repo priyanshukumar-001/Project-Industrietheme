@@ -53,7 +53,3 @@ This project was developed to:
 ## Purpose
 
 The main purpose of this website is to create a complete digital presence for an industrial engineering company. It helps communicate the company's expertise, build trust with visitors, explain its services, showcase completed work, and provide an easy way for customers to make enquiries.
-
-The resume page additionally demonstrates Priyanshu Kumar's professional profile and technical portfolio.
-
-**Repository:** https://github.com/priyanshukumar-001/As-said.git
