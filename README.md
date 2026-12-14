@@ -22,7 +22,6 @@ This project was developed to:
 - **blog.html** - Industrial articles, categories, recent posts, tags, search, and pagination.
 - **contact.html** - Contact information, enquiry form, office locations, map, and FAQs.
 - **product-details.html** - Product information, quantity selection, reviews, related products, and cart interaction.
-- **resume.html** - Personal resume showing skills, experience, education, projects, achievements, and certifications.
 
 ## Technologies Used
 
